@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package com.nano.search.grpc;
+
+option java_multiple_files = true;
+option java_package = "com.nano.search.grpc";
+option java_outer_classname = "SearchProto";
+
+service SearchService {
+  rpc Search(SearchRequest) returns (SearchResponse);
+}
+
+service DocumentService {
+  rpc UploadDocument(UploadDocumentRequest) returns (UploadDocumentResponse);
+  rpc GetPresignedUrl(GetPresignedUrlRequest) returns (GetPresignedUrlResponse);
+}
+
+message SearchRequest {
+  string query_text = 1;
+  repeated string entity_ids = 2;
+  repeated string document_ids = 3;
+  repeated string sources = 4;
+  repeated string tags = 5;
+  map<string, string> metadata_filters = 6;
+  repeated string exclude_document_ids = 7;
+  int64 from_timestamp = 8;
+  int64 to_timestamp = 9;
+  int32 top_k = 10;
+  double alpha = 11;
+  double vector_threshold = 12;
+  double text_threshold = 13;
+  bool enable_reranking = 14;
+  bool enable_deduplication = 15;
+}
+
+message SearchResponse {
+  repeated SearchResult results = 1;
+}
+
+message SearchResult {
+  Chunk chunk = 1;
+  double score = 2;
+  double vector_score = 3;
+  double text_score = 4;
+}
+
+message Chunk {
+  string chunk_id = 1;
+  string document_id = 2;
+  string entity_id = 3;
+  string content = 4;
+  repeated float embedding = 5;
+  string hash = 6;
+  int32 position_index = 7;
+  string category = 8;
+  map<string, string> metadata = 9;
+}
+
+message UploadDocumentRequest {
+  string entity_id = 1;
+  string document_id = 2;
+  string source = 3;
+  string content_type = 4;
+  bytes content = 5;
+}
+
+message UploadDocumentResponse {
+  string document_id = 1;
+  string storage_url = 2;
+  string summary = 3;
+}
+
+message GetPresignedUrlRequest {
+  string entity_id = 1;
+  string document_id = 2;
+}
+
+message GetPresignedUrlResponse {
+  string url = 1;
+}
+
